@@ -1,0 +1,34 @@
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+
+  # Step 1: Display Java version
+  - script: |
+      java -version
+      mvn -version
+    displayName: 'Check Java and Maven versions'
+
+  # Step 2: Build Spring Boot application
+  - task: Maven@4
+    displayName: 'Build Spring Boot Application'
+    inputs:
+      mavenPomFile: 'java-app/devops-website/pom.xml'
+      goals: 'clean verify'
+      publishJUnitResults: true
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.17'
+      jdkArchitectureOption: 'x64'
+
+  # Step 3: Publish generated JAR
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Spring Boot Build Artifact'
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/java-app/devops-website/target'
+      artifact: 'springboot-build'
+      publishLocation: 'pipeline'
