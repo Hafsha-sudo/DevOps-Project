@@ -22,14 +22,22 @@ steps:
       jdkVersionOption: '1.17'
       jdkArchitectureOption: 'x64'
 
+  # Build without Docker Hub authentication
+  - script: |
+      docker build \
+        -t hafsha-sudo/devops-website:$(Build.BuildId) \
+        -t hafsha-sudo/devops-website:latest \
+        -f java-app/devops-website/Dockerfile \
+        java-app/devops-website
+    displayName: 'Build Docker Image'
+
+  # Authenticate only when pushing
   - task: Docker@2
-    displayName: 'Build and Push Docker Image'
+    displayName: 'Push Docker Image to Docker Hub'
     inputs:
       containerRegistry: 'DockerHub-Connection'
       repository: 'hafsha-sudo/devops-website'
-      command: 'buildAndPush'
-      Dockerfile: '$(Build.SourcesDirectory)/java-app/devops-website/Dockerfile'
-      buildContext: '$(Build.SourcesDirectory)/java-app/devops-website'
+      command: 'push'
       tags: |
         $(Build.BuildId)
         latest
