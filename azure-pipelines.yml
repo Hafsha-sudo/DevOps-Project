@@ -6,14 +6,11 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
-
-  # Step 1: Display Java version
   - script: |
       java -version
       mvn -version
     displayName: 'Check Java and Maven versions'
 
-  # Step 2: Build Spring Boot application
   - task: Maven@4
     displayName: 'Build Spring Boot Application'
     inputs:
@@ -25,7 +22,18 @@ steps:
       jdkVersionOption: '1.17'
       jdkArchitectureOption: 'x64'
 
-  # Step 3: Publish generated JAR
+  - task: Docker@2
+    displayName: 'Build and Push Docker Image'
+    inputs:
+      containerRegistry: 'DockerHub-Connection'
+      repository: 'hafsha-sudo/devops-website'
+      command: 'buildAndPush'
+      Dockerfile: '$(Build.SourcesDirectory)/java-app/devops-website/Dockerfile'
+      buildContext: '$(Build.SourcesDirectory)/java-app/devops-website'
+      tags: |
+        $(Build.BuildId)
+        latest
+
   - task: PublishPipelineArtifact@1
     displayName: 'Publish Spring Boot Build Artifact'
     inputs:
