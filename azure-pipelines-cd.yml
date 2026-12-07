@@ -1,5 +1,14 @@
-trigger:
-  - main
+
+trigger: none
+
+resources:
+  pipelines:
+    - pipeline: ciBuild
+      source: 'Hafsha-sudo.DevOps-Project'
+      trigger:
+        branches:
+          include:
+            - main
 
 pool:
   name: 'DevOps-Local-Pool'
@@ -10,8 +19,8 @@ steps:
     displayName: 'Check Kubernetes Connection'
 
   - script: |
-      kubectl set image deployment/devops-website-deployment website=hafsha/devops-website:latest
-    displayName: 'Deploy Latest Docker Image'
+      kubectl set image deployment/devops-website-deployment website=hafsha/devops-website:$(resources.pipeline.ciBuild.runID)
+    displayName: 'Deploy CI Docker Image'
 
   - script: |
       kubectl rollout status deployment/devops-website-deployment
