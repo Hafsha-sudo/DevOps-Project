@@ -1,0 +1,18 @@
+trigger:
+  - main
+
+pool:
+  name: 'DevOps-Local-Pool'
+
+steps:
+  - script: |
+      kubectl get nodes
+    displayName: 'Check Kubernetes Connection'
+
+  - script: |
+      kubectl set image deployment/devops-website-deployment website=hafsha/devops-website:latest
+    displayName: 'Deploy Latest Docker Image'
+
+  - script: |
+      kubectl rollout status deployment/devops-website-deployment
+    displayName: 'Verify Deployment'
