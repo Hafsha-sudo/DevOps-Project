@@ -6,6 +6,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
+
   # Step 1: Check Java and Maven
   - script: |
       java -version
@@ -24,27 +25,20 @@ steps:
       jdkVersionOption: '1.17'
       jdkArchitectureOption: 'x64'
 
-  # Step 3: Build Docker image
-  - script: |
-      docker build \
-        -t hafsha-sudo/devops-website:$(Build.BuildId) \
-        -t hafsha-sudo/devops-website:latest \
-        -f java-app/devops-website/Dockerfile \
-        java-app/devops-website
-    displayName: 'Build Docker Image'
-
-  # Step 4: Push Docker image to Docker Hub
+  # Step 3: Build and Push Docker Image
   - task: Docker@2
-    displayName: 'Push Docker Image to Docker Hub'
+    displayName: 'Build and Push Docker Image to Docker Hub'
     inputs:
       containerRegistry: 'Dockerhubconnectiom'
-      repository: 'hafsha-sudo/devops-website'
-      command: 'push'
+      repository: 'hafsha/devops-website'
+      command: 'buildAndPush'
+      Dockerfile: 'java-app/devops-website/Dockerfile'
+      buildContext: 'java-app/devops-website'
       tags: |
         $(Build.BuildId)
         latest
 
-  # Step 5: Publish build artifact
+  # Step 4: Publish build artifact
   - task: PublishPipelineArtifact@1
     displayName: 'Publish Spring Boot Build Artifact'
     inputs:
